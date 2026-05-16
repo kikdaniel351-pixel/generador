@@ -1,0 +1,297 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Key Generator Pro</title>
+    <style>
+        /* ESTILOS PROFESIONALES - DISEÑO OSCURO PREMIUM */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #0b0f19;
+            color: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .tarjeta-generador {
+            background: linear-gradient(145deg, #131b2e, #0f1626);
+            border: 1px solid #1e293b;
+            border-radius: 16px;
+            padding: 30px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            text-align: center;
+        }
+
+        .icono-escudo {
+            font-size: 50px;
+            color: #00f2fe;
+            margin-bottom: 15px;
+            filter: drop-shadow(0 0 10px rgba(0, 242, 254, 0.3));
+        }
+
+        h2 {
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+            color: #ffffff;
+        }
+
+        .subtitulo {
+            font-size: 13px;
+            color: #64748b;
+            margin-bottom: 30px;
+        }
+
+        .seccion-control {
+            text-align: left;
+            margin-bottom: 25px;
+        }
+
+        label {
+            font-size: 11px;
+            font-weight: 600;
+            color: #00f2fe;
+            letter-spacing: 0.5px;
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        select {
+            width: 100%;
+            padding: 12px;
+            background-color: #070a13;
+            border: 1px solid #1e293b;
+            border-radius: 8px;
+            color: #ffffff;
+            font-size: 14px;
+            outline: none;
+            cursor: pointer;
+            transition: border 0.3s;
+        }
+
+        select:focus {
+            border-color: #00f2fe;
+        }
+
+        .btn-principal {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(90deg, #00c6ff, #0072ff);
+            border: none;
+            border-radius: 8px;
+            color: #ffffff;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, filter 0.2s;
+            box-shadow: 0 4px 15px rgba(0, 114, 255, 0.3);
+        }
+
+        .btn-principal:active {
+            transform: scale(0.98);
+        }
+
+        .btn-principal:hover {
+            filter: brightness(1.1);
+        }
+
+        /* CONTENEDOR DEL RESULTADO */
+        .contenedor-resultado {
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px dashed #1e293b;
+            display: none;
+            animation: fadeIn 0.4s ease forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .bloque-key {
+            display: flex;
+            background-color: #070a13;
+            border: 1px solid #1e293b;
+            border-radius: 8px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+
+        .input-key {
+            flex: 1;
+            padding: 12px;
+            background: transparent;
+            border: none;
+            color: #00f2fe;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 16px;
+            font-weight: bold;
+            text-align: center;
+            outline: none;
+        }
+
+        .btn-copiar {
+            background-color: #1e293b;
+            border: none;
+            color: #ffffff;
+            padding: 0 15px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-copiar:hover {
+            background-color: #0072ff;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="tarjeta-generador">
+        <div class="icono-escudo">🛡️</div>
+        <h2>KEY GENERATOR</h2>
+        <p class="subtitulo">Administrador Seguro e Integración en la Nube</p>
+
+        <div class="seccion-control">
+            <label>🕒 TIEMPO DE VALIDEZ</label>
+            <select id="tiempoValidez"></select>
+        </div>
+
+        <button class="btn-principal" id="btnGenerar">✨ GENERAR TOKEN</button>
+
+        <div class="contenedor-resultado" id="zonaResultado">
+            <label>🔑 TU KEY GENERADA</label>
+            <div class="bloque-key">
+                <input type="text" class="input-key" id="inputToken" readonly>
+                <button class="btn-copiar" id="btnCopiar">Copiar</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+    <script>
+        // CONFIGURACIÓN DE TU PROYECTO
+        const firebaseConfig = {
+            apiKey: "COLOCA_AQUÍ_TU_API_KEY", // <-- Recuerda poner tu API Key real aquí
+            authDomain: "key-generator-a3219.firebaseapp.com",
+            databaseURL: "https://key-generator-a3219-default-rtdb.firebaseio.com",
+            projectId: "key-generator-a3219",
+            storageBucket: "key-generator-a3219.appspot.com"
+        };
+
+        // Inicializar Firebase
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+
+        // Elementos de la interfaz
+        const btnGenerar = document.getElementById('btnGenerar');
+        const tiempoValidez = document.getElementById('tiempoValidez');
+        const zonaResultado = document.getElementById('zonaResultado');
+        const inputToken = document.getElementById('inputToken');
+        const btnCopiar = document.getElementById('btnCopiar');
+
+        // LÓGICA PARA LLENAR EL SELECT DESDE 1 HASTA 30 MINUTOS
+        for (let i = 1; i <= 30; i++) {
+            const opcion = document.createElement('option');
+            opcion.value = i;
+            opcion.innerText = i === 1 ? "1 Minuto" : `${i} Minutos`;
+            tiempoValidez.appendChild(opcion);
+        }
+
+        // Función para crear claves aleatorias seguras
+        function crearKeyPro() {
+            const caracteres = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+            let resultado = '';
+            for (let i = 0; i < 12; i++) {
+                resultado += caracteres.charAt(Math.floor(Math.random() * caracteres.length));
+            }
+            return "KEY-" + resultado;
+        }
+
+        // Lógica del botón Generar
+        btnGenerar.addEventListener('click', () => {
+            btnGenerar.innerText = "Procesando...";
+            btnGenerar.disabled = true;
+
+            const nuevaKey = crearKeyPro();
+            const minutos = parseInt(tiempoValidez.value);
+            
+            // Calcula la expiración exacta según los minutos elegidos
+            const tiempoExpiracion = Date.now() + (minutos * 60 * 1000);
+
+            // Subir los datos estructurados a Firebase
+            database.ref('Tokens/' + nuevaKey).set({
+                token: nuevaKey,
+                estado: "activo",
+                validoPorMinutos: minutos,
+                expiraEn: tiempoExpiracion,
+                creadoEn: Date.now()
+            }).then(() => {
+                btnGenerar.innerText = "✨ GENERAR TOKEN";
+                btnGenerar.disabled = false;
+
+                inputToken.value = nuevaKey;
+                zonaResultado.style.display = 'block';
+            }).catch((error) => {
+                btnGenerar.innerText = "✨ GENERAR TOKEN";
+                btnGenerar.disabled = false;
+                alert("Error al guardar en la nube: " + error.message);
+            });
+        });
+
+        // Lógica para copiar de forma nativa
+        btnCopiar.addEventListener('click', () => {
+            inputToken.select();
+            inputToken.setSelectionRange(0, 99999);
+            navigator.clipboard.writeText(inputToken.value).then(() => {
+                btnCopiar.innerText = "¡Copiado!";
+                btnCopiar.style.backgroundColor = "#0072ff";
+                
+                setTimeout(() => {
+                    btnCopiar.innerText = "Copiar";
+                    btnCopiar.style.backgroundColor = "#1e293b";
+                }, 2000);
+            });
+        });
+    </script>
+</body>
+</html>
+<script>// Import the functions you need from the SDKs you need
+import { initializeApp } from "firebase/app";
+import { getAnalytics } from "firebase/analytics";
+// TODO: Add SDKs for Firebase products that you want to use
+// https://firebase.google.com/docs/web/setup#available-libraries
+
+// Your web app's Firebase configuration
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyBegB_4HbhDF2zfZN9Fw7tqx4OaplGfPlc",
+  authDomain: "key-generator-a3219.firebaseapp.com",
+  databaseURL: "https://key-generator-a3219-default-rtdb.firebaseio.com",
+  projectId: "key-generator-a3219",
+  storageBucket: "key-generator-a3219.firebasestorage.app",
+  messagingSenderId: "1017818769554",
+  appId: "1:1017818769554:web:51795f27595cad18ee1e4b",
+  measurementId: "G-780M389GXR"
+};
+
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
+const analytics = getAnalytics(app);</script>
